@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #14181c;
+  --slate: #1e262d;
+  --slate-2: #27313a;
+  --sand: #e7e0d2;
+  --sand-2: #dcd3c0;
+  --bone: #f2eee4;
+  --brass: #c08a3e;
+  --brass-bright: #d49f53;
+  --sage: #869076;
+  --line: rgba(242, 238, 228, 0.12);
+  --line-dark: rgba(20, 24, 28, 0.14);
+  --maxw: 1180px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-slate-2: var(--slate-2);
+  --color-sand: var(--sand);
+  --color-sand-2: var(--sand-2);
+  --color-bone: var(--bone);
+  --color-brass: var(--brass);
+  --color-brass-bright: var(--brass-bright);
+  --color-sage: var(--sage);
+  --font-sans: var(--font-ibm-plex-sans);
+  --font-serif: var(--font-newsreader);
+  --font-mono: var(--font-ibm-plex-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  pointer-events: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+@keyframes coach-typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.coach-typing-dot {
+  animation: coach-typing 1.4s infinite ease-in-out;
+}
+
+.coach-typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.coach-typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
 }

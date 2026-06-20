@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Kasserine Project
 
-## Getting Started
+A subscription web app where leaders chat privately with a Socratic AI coach that only asks questions.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS
+- [Clerk](https://clerk.com) — auth + organizations
+- [Supabase](https://supabase.com) — Postgres
+- [Anthropic](https://anthropic.com) — Claude (`claude-sonnet-4-6`)
+- [Stripe](https://stripe.com) — individual plan ($30/mo)
+- [Vercel](https://vercel.com) — hosting
+
+## Local development
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values
+```
+
+Run Supabase migrations in order (SQL Editor):
+
+1. `sql/schema.sql`
+2. `sql/stripe.sql`
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environments
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Environment | Branch | URL | Purpose |
+|-------------|--------|-----|---------|
+| **Preview (test)** | any PR / branch | `*.vercel.app` | Staging with test API keys |
+| **Production (live)** | `main` | your custom domain | Live users |
 
-## Learn More
+Use **separate** Clerk apps, Supabase projects, and Stripe modes for preview vs production. Never share production secrets with preview deployments.
 
-To learn more about Next.js, take a look at the following resources:
+### Vercel env vars
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Set these in **Project → Settings → Environment Variables**:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Production**: live Clerk keys, production Supabase, Stripe **live** keys, `NEXT_PUBLIC_APP_URL=https://yourdomain.com`
+- **Preview**: test Clerk keys, staging Supabase, Stripe **test** keys, leave `NEXT_PUBLIC_APP_URL` unset (Vercel URL is used automatically)
 
-## Deploy on Vercel
+Required variables: see [`.env.example`](.env.example).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Stripe webhooks (per environment)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Environment | Endpoint |
+|-------------|----------|
+| Preview | `https://<preview-url>/api/stripe/webhook` |
+| Production | `https://yourdomain.com/api/stripe/webhook` |
+
+Events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`
+
+Local: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+
+### Clerk
+
+Enable Organizations. Add Supabase third-party auth in both Clerk and Supabase dashboards.
+
+## Scripts
+
+```bash
+npm run dev      # local server
+npm run build    # production build
+npm run lint     # ESLint
+```
+
+## Privacy
+
+- Coach system prompt and `ANTHROPIC_API_KEY` are server-only
+- All API routes scope data to the signed-in Clerk user
+- Org admins see aggregate counts only — never message content
